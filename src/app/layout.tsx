@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
+import { ClockReference } from "@/components/clock";
 import { Sidebar } from "@/components/sidebar";
 import { SyncOverlay } from "@/components/sync";
 import { Topbar } from "@/components/topbar";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f4ed",
+  themeColor: "#f9f5f6",
   width: "device-width",
   initialScale: 1,
 };
@@ -45,33 +46,38 @@ export default async function RootLayout({
   // Timed so the dashboard can show how long the scan behind it really took.
   const { result, durationMs } = await timed(() => analyseWorkspace());
   const analysis = serialiseAnalysis(result);
+  // Sent with the page, so relative times hydrate from the same instant they
+  // were rendered at (see components/clock).
+  const renderedAt = new Date().toISOString();
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
-        <WorkspaceProvider initial={analysis} initialScanMs={durationMs}>
-          <a
-            href="#workspace-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-[13px] focus:text-white"
-          >
-            Skip to content
-          </a>
-          <div className="flex h-dvh overflow-hidden bg-surface">
-            <div className="hidden lg:block">
-              <Sidebar />
+        <ClockReference value={renderedAt}>
+          <WorkspaceProvider initial={analysis} initialScanMs={durationMs}>
+            <a
+              href="#workspace-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-[13px] focus:text-white"
+            >
+              Skip to content
+            </a>
+            <div className="vp-ambient flex h-dvh overflow-hidden">
+              <div className="hidden lg:block">
+                <Sidebar />
+              </div>
+              <div className="relative flex min-w-0 flex-1 flex-col">
+                <Topbar />
+                <main
+                  id="workspace-content"
+                  className="vp-scroll min-w-0 flex-1 overflow-y-auto overflow-x-hidden"
+                >
+                  {children}
+                </main>
+              </div>
             </div>
-            <div className="relative flex min-w-0 flex-1 flex-col bg-canvas lg:rounded-l-[26px] lg:border-l lg:border-line">
-              <Topbar />
-              <main
-                id="workspace-content"
-                className="vp-scroll min-w-0 flex-1 overflow-y-auto overflow-x-hidden"
-              >
-                {children}
-              </main>
-            </div>
-          </div>
-          <SyncOverlay />
-        </WorkspaceProvider>
+            <SyncOverlay />
+          </WorkspaceProvider>
+        </ClockReference>
       </body>
     </html>
   );

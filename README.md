@@ -9,7 +9,7 @@
 
 ## The problem
 
-A patient has genetic testing. A variant comes back as **VUS, a variant of uncertain
+A patient has a genetic testing. A variant comes back as **VUS, a variant of uncertain
 significance**. The report is filed, and the patient goes home.
 
 Years later, new functional studies are published, new submissions reach ClinVar, and an expert
